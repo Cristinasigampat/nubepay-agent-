@@ -192,19 +192,7 @@ with st.sidebar:
 
     with st.sidebar.container(key="sidebar_bottom"):
         st.image("assets/agente_nubepay.png")
-        st.caption(f"v{VERSION_AGENTE}")
-
-    st.html("""
-    <style>
-        .st-key-sidebar_bottom {
-            position: absolute;
-            bottom: 5px;
-            width: 350px !important;
-        }
-    </style>
-    """)
-
-
+        st.caption(f"NubePay · v{VERSION_AGENTE}")
 
 
 
