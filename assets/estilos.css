@@ -4,14 +4,15 @@
    tipografía, etc. sin tocar la lógica de app_chat.py.
    ========================================================= */
 
-/* --- PASO 1: el degradé real se pinta UNA SOLA VEZ, acá --- */
-[data-testid="stAppViewContainer"] {
+[data-testid="stApp"] {
     background: linear-gradient(135deg, #BFE0F5 0%, #E8EEF9 45%, #F7DCE6 100%) !important;
+    background-attachment: fixed !important;
 }
 
 /* --- PASO 2: todo lo demás queda TRANSPARENTE, para que se vea
    el degradé de arriba a través suyo, sin que cada uno pinte el
    suyo propio (eso es lo que generaba los "cortes" feos) --- */
+[data-testid="stAppViewContainer"] 
 [data-testid="stHeader"],
 [data-testid="stSidebar"],
 [data-testid^="stBottom"] {
@@ -24,7 +25,8 @@
    (el símbolo ">") en vez de depender de su clase autogenerada,
    que cambia con cada build de Streamlit. */
 [data-testid="stBottom"] > div {
-    background-color: transparent !important;
+    background: linear-gradient(135deg, #BFE0F5 0%, #E8EEF9 45%, #F7DCE6 100%) !important;
+    background-attachment: fixed !important;  /*calcula el degradé en base al viewport*/
 }
 
 
