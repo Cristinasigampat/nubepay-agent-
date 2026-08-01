@@ -31,7 +31,7 @@ from rag_chain import responder
 RAIZ_DEL_PROYECTO = Path(__file__).parent.parent.parent
 
 # Versión del agente -- mismo número que en api.py y en el tag de Git.
-VERSION_AGENTE = "2.0.0"
+VERSION_AGENTE = "2.0.1"
 
 CATEGORIAS = [
     "Todas las áreas", "legal_compliance", "financiero", "rh", "estrategico",
@@ -153,7 +153,7 @@ def dibujar_fuentes(texto_fuentes: str) -> None:
     color_fuentes = "#3B3939"  # <- color del texto de "Fuentes: ..."
 
     html = f"""
-    <div style="margin:2px 0 10px 30px; font-size:12px; color:{color_fuentes};">
+    <div style="margin:2px 0 10px 94px; font-size:12px; color:{color_fuentes};">
         ℹ️ Fuentes: {texto_fuentes}
     </div>
     """
@@ -166,30 +166,31 @@ def mostrar_feedback(indice: int, pregunta: str, respuesta: str) -> None:
     y registra la calificación en el log (logging_agente.py) al
     hacer clic
     """
-    columna_like, columna_dislike, _ = st.columns([1, 1, 8])
-    with columna_like:
-        if st.button("👍", key=f"fb_pos_{indice}"):
-            registrar_feedback(pregunta, respuesta, "positivo")
-            st.toast("¡Gracias por tu feedback!")
-    with columna_dislike:
-        if st.button("👎", key=f"fb_neg_{indice}"):
-            registrar_feedback(pregunta, respuesta, "negativo")
-            st.toast("Gracias, vamos a revisar esta respuesta.")
+    with st.container(key=f"feedback_row_{indice}"):
+        columna_like, columna_dislike, _ = st.columns([1, 1, 8], gap="small")
+        with columna_like:
+            if st.button("👍", key=f"fb_pos_{indice}"):
+                registrar_feedback(pregunta, respuesta, "positivo")
+                st.toast("¡Gracias por tu feedback!")
+        with columna_dislike:
+            if st.button("👎", key=f"fb_neg_{indice}"):
+                registrar_feedback(pregunta, respuesta, "negativo")
+                st.toast("Gracias, vamos a revisar esta respuesta.")
 
 
 # --- Barra lateral ---
 with st.sidebar:
+    # 1. Logo superior
     st.image("assets/logo_transparente.png")
 
-    st.caption("Agente de conocimiento interno")
+    # 2. Bloque Central
+    with st.container(key="sidebar_controls"):
+        #Filtros 
+        categoria_seleccionada = st.selectbox("Filtrar por área", CATEGORIAS)
+        if st.button("Nueva conversación", key="btn_nueva_conversacion", help="Borra el historial del chat y empieza una conversación nueva"):
+          st.session_state.historial = []
 
-    #Filtros 
-    categoria_seleccionada = st.selectbox("Filtrar por área", CATEGORIAS)
-
-    if st.button("Nueva conversación", help="Borra el historial del chat y empieza una conversación nueva"):
-        st.session_state.historial = []
-
-
+    # 3. Bloque inferior
     with st.sidebar.container(key="sidebar_bottom"):
         st.image("assets/agente_nubepay.png")
         st.caption(f"NubePay · v{VERSION_AGENTE}")

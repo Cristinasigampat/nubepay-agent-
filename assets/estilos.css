@@ -4,6 +4,17 @@
    tipografía, etc. sin tocar la lógica de app_chat.py.
    ========================================================= */
 
+/* --- Variables: los dos números que necesitan estar SINCRONIZADOS
+   entre sí (el aire debajo del input y el aire debajo del badge)
+   se definen UNA sola vez acá. Cambiar uno automáticamente
+   actualiza el otro — no hay que volver a medir ni copiar números
+   a mano en dos lugares distintos. --- */
+:root {
+    --sidebar-spacing: clamp(10px, 2.2vh, 22px);  /* aire entre logo/texto/selectbox/botón */
+    --footer-offset: clamp(12px, 2vh, 24px);  
+    --top-offset: clamp(8px, 1.2vh, 16px);    /* aire debajo del robot Y debajo del input (deben coincidir) */
+}
+
 [data-testid="stApp"] {
     background: linear-gradient(135deg, #BFE0F5 0%, #E8EEF9 45%, #F7DCE6 100%) !important;
     background-attachment: fixed !important;
@@ -12,7 +23,7 @@
 /* --- PASO 2: todo lo demás queda TRANSPARENTE, para que se vea
    el degradé de arriba a través suyo, sin que cada uno pinte el
    suyo propio (eso es lo que generaba los "cortes" feos) --- */
-[data-testid="stAppViewContainer"] 
+[data-testid="stAppViewContainer"],
 [data-testid="stHeader"],
 [data-testid="stSidebar"],
 [data-testid^="stBottom"] {
@@ -29,93 +40,178 @@
     background-attachment: fixed !important;  /*calcula el degradé en base al viewport*/
 }
 
-
-/* Aplicamos el bloqueo de scroll al contenedor raíz e interno de la barra lateral */
-[data-testid="stSidebar"],
-[data-testid="stSidebarUserContent"], [data-testid="stSidebarContent"] {
-    overflow-y: hidden !important; 
-    overflow-x: hidden !important;
-    -ms-overflow-style: none !important;  
-    scrollbar-width: none !important;     
+/* Reducimos el padding inferior que Streamlit reserva por defecto
+   debajo del input de chat, usando la MISMA variable que el badge
+   de la sidebar, para que ambos queden siempre alineados. */
+[data-testid="stBottomBlockContainer"] {
+    padding-bottom: var(--footer-offset) !important;
 }
 
 
-/* --- Centrar TODAS las imágenes de la sidebar (logo + robot) ---
-   Hacía falta ESTA regla además de la de abajo: el contenedor vertical
-   de la sidebar (stVerticalBlock) tiene align-items:start por defecto
-   (alinea todo a la izquierda), y eso le ganaba al justify-content:center
-   de stImageContainer. */
+/* =========================================================
+   SIDEBAR — estructura general (altura, scroll de respaldo)
+   ========================================================= */
+
+/* 1) La sidebar completa se limita a la altura de la ventana. */
+[data-testid="stSidebar"] {
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+/* 2) stSidebarContent llena el espacio debajo del header de Streamlit,
+   y es EL QUE REALMENTE SCROLLEA si el contenido no entra (con
+   scrollbar oculta, no un salto silencioso ni contenido cortado). */
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar {
+    display: none;
+}
+
+/* 3) El contenido real se estira para llenar ese espacio, para que
+   margin-top:auto en el badge tenga espacio real donde empujar. */
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding-bottom: 0 !important; /* anula el 6rem que Streamlit pone por defecto */
+}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* Centrado horizontal de todo, y espaciado VERTICAL uniforme entre
+   los widgets de nivel superior (logo, caption, selectbox, botón,
+   bloque del robot) -- reemplaza el gap:16px de fábrica de Streamlit
+   por un único valor consistente que controlamos nosotros. */
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
     align-items: center;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+
+}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
+    margin-bottom: var(--sidebar-spacing) !important;
+    margin-top: 0 !important;
 }
 
 
+/* =========================================================
+   SIDEBAR — imágenes (logo y robot), tamaño responsive
+   ========================================================= */
 
-
-
-
-/* --- Imagen del logo: la agrandamos un poco (era 140px por defecto) --- */
+/* Logo: se achica en pantallas bajas, pero nunca menos de 140px. */
 [data-testid="stSidebar"] [data-testid="stImageContainer"]:not(.st-key-sidebar_bottom *) img {
-    width: 200px !important;
+    width: clamp(140px, 22vh, 200px) !important;
     height: auto !important;
 }
 
-
+/* Robot: mismo criterio, con su propio rango. */
 [data-testid="stSidebar"] .st-key-sidebar_bottom [data-testid="stImageContainer"] img {
-    width: 380px !important; /* Ajusta este valor a gusto (500px rompería la sidebar de 400px) */
+    width: clamp(250px, 32vh, 320px) !important;
     height: auto !important;
 }
 
-
-/* Contenedor del personaje abajo */
+/* Contenedor del robot + badge — empujado al fondo real de la
+   sidebar, con el mismo offset que el input del chat. */
 .st-key-sidebar_bottom {
-   /*position: fixed;*/
-    margin-top: 60px;
-    bottom: 15px;
-    width: 350px !important;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
     z-index: 99;
+    margin-top: 50px !important;
+    padding-bottom: var(--footer-offset) !important;
 }
 
-
-/* centrar el texto de versión en bottom */
+/* Badge de versión, centrado y con estilo de "píldora". */
 .st-key-sidebar_bottom p {
     text-align: center !important;
-    font-size: 0.7rem !important;
-    background-color: rgba(255, 255, 255, 0.4);
+    font-size: 0.72rem !important;
     border-radius: 12px;
     padding: 2px 10px;
     width: fit-content !important;
-    margin: 0 auto !important;
+    margin: -20px auto 0 auto !important;
+    font-weight: 600 !important;
+    color: #0C447C !important;
+    background-color: rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(4px) !important;
+    border: 1px solid rgb(208, 173, 198) !important;
+    border-radius: 12px !important;
+    padding: 3px 12px !important;
+    width: fit-content !important;
+    margin: -14px auto 0 auto !important;
+    line-height: 1.2 !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
 }
 
 
+.st-key-sidebar_bottom > [data-testid="stElementContainer"] 
+{ 
+    margin-bottom: 0 !important; 
+}
 
+/* =========================================================
+   SIDEBAR — colores y widgets
+   ========================================================= */
 
-/* --- Texto de la sidebar: como el fondo ahora es claro, usamos texto navy.
-   Con !important para que gane incluso si un componente puntual (como
-   st.caption) trae su propio color por defecto. --- */
+/* Texto de la sidebar: como el fondo ahora es claro, usamos texto navy. */
 [data-testid="stSidebar"] * {
     color: #062e5d !important;
 }
 
-
-
-/* El selectbox necesita su propio fondo blanco para que el texto se lea */
-[data-testid="stSidebar"] [data-baseweb="select"] {
-    background-color: #FFFFFF;
-}
-
-/* --- Botón "Nueva conversación" --- */
+/* Botón "Nueva conversación" — color aplica a cualquier botón de la
+   sidebar; el tamaño responsive solo al de key específico, para no
+   agrandar de rebote el botón de colapsar la sidebar. */
 [data-testid="stSidebar"] button {
-    background-color: #d0adc6 !important;
+    background-color: rgb(208, 173, 198) !important;
     color: #FBEAF0 !important;
     border: none !important;
 }
+.st-key-btn_nueva_conversacion button {
+    padding: clamp(4px, 1vh, 10px) clamp(10px, 2vh, 20px) !important;
+    font-size: clamp(0.85rem, 1.6vh, 1rem) !important;
+}
+
+
+
+/* Selectbox responsive (React Aria ComboBox): el contenedor, el
+   input de texto y el botón desplegable se ajustan según la
+   altura de la ventana. */
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    font-size: clamp(0.75rem, 1.6vh, 1rem) !important;
+}
+[data-testid="stSidebar"] .react-aria-ComboBox [role="group"] {
+    min-height: clamp(32px, 5vh, 44px) !important;
+    background-color: #FFFFFF;
+}
+[data-testid="stSidebar"] .react-aria-ComboBox input {
+    font-size: clamp(0.75rem, 1.6vh, 1rem) !important;
+    min-height: clamp(32px, 5vh, 44px) !important;
+}
+[data-testid="stSidebar"] .react-aria-ComboBox button svg {
+    width: clamp(1rem, 2vh, 1.25rem) !important;
+    height: clamp(1rem, 2vh, 1.25rem) !important;
+}
+
+
+/* =========================================================
+   RESTO DE LA APP (sin cambios respecto a como estaban)
+   ========================================================= */
 
 /* --- Caja de escribir el mensaje --- */
 [data-testid="stChatInput"],
@@ -136,4 +232,60 @@
    automáticamente arriba de las imágenes --- */
 [data-testid="stElementToolbar"] {
     display: none !important;
+}
+
+
+/* --- Centrar el bloque del selectbox y botón en la zona media --- */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+.st-key-sidebar_controls {
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+
+/* --- ELIMINAR LOS 60px DE LA CABECERA DE STREAMLIT --- */
+[data-testid="stSidebarHeader"] {
+    padding: 0 !important;
+    height: 40px !important;
+    min-height: 0 !important;
+}
+
+/* Si usás el botón de colapsar la sidebar (<<), flota sobre la imagen sin empujar */
+[data-testid="stSidebarCollapseButton"] {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    z-index: 100 !important;
+}
+
+
+/* La fila de feedback arranca con el mismo desplazamiento que el
+   ícono (86px) + el gap entre ícono y burbuja (8px), para quedar
+   alineada justo debajo del texto de la respuesta, no del avatar. */
+[class*="st-key-feedback_row_"] {
+    width: fit-content !important;
+    margin-left: 94px !important;
+}
+
+[class*="st-key-feedback_row_"] [data-testid="stHorizontalBlock"] {
+    width: fit-content !important;
+    gap: 0.25rem !important;
+}
+
+[class*="st-key-feedback_row_"] [data-testid="stColumn"] {
+    width: fit-content !important;
+    min-width: unset !important;
+    flex: none !important;
 }
