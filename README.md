@@ -245,6 +245,8 @@ Documentación interactiva disponible en `http://localhost:8000/docs`.
 
 - **`v2.0.0`** — Agente desplegado y accesible públicamente en la nube (Streamlit Community Cloud): soporte para Gemini como LLM de producción, frontend adaptado para llamar a la cadena RAG directo, autoindexado de documentos en el primer arranque, tema visual fijo, logs visibles desde el panel de la nube, README final.
 
+- **`v2.0.1`** — Ronda de mejoras post-entrega de UI/UX: corrección de superposición del historial con el input al hacer scroll, centrado del badge de versión en el footer de la sidebar, layout ampliado (`wide`) con máximo de ancho para las burbujas de chat, botones de feedback (👍/👎) alineados y compactos, y una pasada de responsividad en toda la sidebar (imágenes, selectbox y botón con `clamp()`, altura fija con scroll de respaldo silencioso, y espaciado/alineación del footer controlados con variables CSS) para que la interfaz no se rompa en distintos niveles de zoom o resoluciones de pantalla.
+
 ### 🚧 Pendiente
 
 Mejoras identificadas durante el desarrollo y la sesión de QA, documentadas conscientemente en vez de ocultadas:
@@ -257,7 +259,6 @@ Mejoras identificadas durante el desarrollo y la sesión de QA, documentadas con
 - [ ] OCR para PDFs escaneados (no aplica hoy — los 20 documentos son nativos)
 - [ ] Detección de estructura de tablas dentro de PDFs con librerías más avanzadas
 - [ ] Mejorar el formato visual de las categorías del selector y de las fuentes citadas
-- [ ] Corregir superposición del historial del chat con la caja de entrada al scrollear
 - [ ] Panel de administración para cargar y gestionar documentos desde la interfaz
 - [ ] Armado de panel (dashboard) para monitoreo de datos en logs
 
